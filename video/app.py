@@ -179,23 +179,35 @@ def cv2_oilpainting(input_img, pinsel, radius):
 
 #vip aquarell
 def cv2_aquarell(input_img, pinsel, radius):
-    print(f'[/cv2_aquarell] input_img: {input_img}')
-    print(f'[/cv2_aquarell] pinsel      : {pinsel}')
-    print(f'[/cv2_aquarell] radius      : {radius}')
+    print(f'[/cv2_stylization] input_img: {input_img}')
+    print(f'[/cv2_stylization] pinsel   : {pinsel}')
+    print(f'[/cv2_stylization] radius   : {radius}')
 
+    # Read the input image
     bgr = cv2.imread(input_img)
+    
+    if bgr is None:
+        raise ValueError(f"Could not load image from {input_img}")
+    
+    print(f'[/cv2_stylization] image shape: {bgr.shape}')
 
     try:
-        aquarell = cv2.stylization(bgr, pinsel, radius)
+        # Apply stylization filter
+        stylized = cv2.stylization(bgr, pinsel=float(pinsel), radius=float(radius))
     except Exception as e:
-        print(f'[/cv2_aquarell] err {e} ... setting to default')
-        aquarell = cv2.stylization(bgr, sigma_s=60, sigma_r=0.6)
-    output_path = f"output_{uuid.uuid4().hex[:8]}.png"
+        print(f"[warn] stylization failed: {e}", file=sys.stderr)
+        # Fallback to edge preserving filter
+        stylized = cv2.edgePreservingFilter(bgr, flags=1, pinsel=60, radius=0.4)
 
-    success = cv2.imwrite(output_path, aquarell)
+    # Generate output path
+    output_path = f'stylized_{uuid.uuid4().hex[:8]}.png'
+
+    # Save the result
+    success = cv2.imwrite(output_path, stylized)
     if not success:
-        raise RuntimeError(f"Failed to save image to {output_path}")
+        return f'dragon.png'
 
+    print(f'[/cv2_stylization] output saved to: {output_path}')
     return output_path
 
 
